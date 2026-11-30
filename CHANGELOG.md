@@ -2,6 +2,14 @@
 
 Workbook and data-model changes are recorded below, newest first. See [README.md](README.md) for the current model and workbook structure.
 
+## v2.4.3
+
+### Trade_Results
+
+- Added Baseline Return (bps/h) in column Q, calculated as `10000 * ((1 + Original Yield)^(1 / 8760) - 1)`.
+- Retrieved Original Yield directly from Effective YTM in `Raw_Observations` using Listing ID for the baseline calculation.
+- Added Excess Return (bps/h) in column R, calculated as Net Return per Hour minus Baseline Return (`P - Q`).
+
 ## v2.4.2
 
 The supplied release notes repeat the v2.4.1 changes below; no distinct additional change was specified for v2.4.2.

@@ -38,6 +38,10 @@ Realized ROI (bps) = 10,000 × Net Profit / Original Buy Price
 
 Net Return per Hour (bps/h) = ROI (bps) / Holding Period (Hours)
 
+Excess Return (bps/h) = Net Return per Hour (bps/h) - Baseline Return (bps/h)
+
+In `Trade_Results`, Baseline Return uses Original Yield retrieved directly from Effective YTM in `Raw_Observations`, matched by Listing ID. Positive Excess Return indicates that realized net return per hour exceeds this baseline; negative values indicate underperformance.
+
 One basis point is 0.01 percentage points; divide a return in basis points by 10,000 to obtain its decimal equivalent. Net Return per Hour uses ROI already expressed in basis points, so no additional conversion is applied. Baseline Return is an effective hourly equivalent using 365 × 24 = 8,760 hours per year; realized Net Return per Hour is the net ROI divided by actual elapsed hours.
 
 ## 4. Trading Rule
@@ -50,7 +54,7 @@ Enter Pricing Yield to set the target Model Price, then assess Nominal ROI and t
 
 Data are collected from actual listings and realized trades (currency in VND).
 
-Current workbook: `Bank_CD_Research_Data_v2.4.2.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
+Current workbook: `Bank_CD_Research_Data_v2.4.3.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ### Workbook Structure
 
@@ -75,6 +79,8 @@ The `Trade_Results` sheet includes:
 | N | Time to Match | Sell Timestamp minus Order Timestamp. |
 | O | Holding Period (HH:MM) | Sell Timestamp minus Buy Timestamp, stored as fractional days and displayed as elapsed time; no minimum one-day assumption. |
 | P | Net Return per Hour (bps/h) | ROI (bps) divided by Holding Period × 24, converting stored days to hours. Blank for nonpositive holding periods. |
+| Q | Baseline Return (bps/h) | `10000 * ((1 + Original Yield)^(1 / 8760) - 1)`, using Original Yield retrieved directly from Effective YTM in `Raw_Observations` by Listing ID. |
+| R | Excess Return (bps/h) | Net Return per Hour (column P) minus Baseline Return (column Q). |
 
 Time to Match measures the interval from order placement to sale; it is distinct from the investment holding period used to calculate Net Return per Hour.
 
