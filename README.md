@@ -22,46 +22,61 @@ The value of YTM satisfies the equation above.
 
 The bank is selling new CDs at interest rate i for the same duration. If i is smaller than YTM, we can expect YTM to converge to i, which would increase the price. We price the CD using the equation:
 
-Pricing Yield is a manual input. The Corresponding Rate is the bank's comparable rate i.
+Pricing Yield is a manual input. Original Yield is retrieved from Effective YTM in `Raw_Observations`, matched by Listing ID.
 
-Liquidity Spread = Pricing Yield - Corresponding Rate
+Liquidity Spread definition needs reconciliation: the v2.4.1/v2.4.2 release notes specify `Pricing Yield - Original Yield`, while the v2.4.2 workbook (`Pricing!G2`) calculates `Original Yield - Pricing Yield`.
 
 Model Price (target Resell Price) = Payment / ((1 + Pricing Yield)^(Days to Maturity / 365))
 
-*Liquidity Spread affects liquidity; the higher the spread, the easier it is to sell the CD.*
+For a fixed maturity payment and remaining term, increasing Pricing Yield lowers Model Price. The interpretation of a higher Liquidity Spread depends on the sign convention above.
 
-Effective Annual Return (EAR) = (1 + ROI)^(365 / Holding Period (Days)) - 1
+Baseline Return (bps/h) = 10,000 × ((1 + Original Yield)^(1 / 8,760) - 1)
 
-For the price-based model, ROI = Resell Price / Asking Price - 1. Realized EAR uses the trade's ROI and actual fractional holding period, without a minimum one-day assumption.
+Nominal ROI (bps) = 10,000 × (Model Price / Asking Price - 1)
+
+Realized ROI (bps) = 10,000 × Net Profit / Original Buy Price
+
+Net Return per Hour (bps/h) = ROI (bps) / Holding Period (Hours)
+
+One basis point is 0.01 percentage points; divide a return in basis points by 10,000 to obtain its decimal equivalent. Net Return per Hour uses ROI already expressed in basis points, so no additional conversion is applied. Baseline Return is an effective hourly equivalent using 365 × 24 = 8,760 hours per year; realized Net Return per Hour is the net ROI divided by actual elapsed hours.
 
 ## 4. Trading Rule
 
-Entry Spread = YTM - i
+The research entry criterion selects CDs with YTM at least one percentage point above the bank's comparable rate. Corresponding Rate and Entry Spread remain in `Raw_Observations`; they are no longer fields in `Pricing`.
 
-Select CDs with the highest entry spread, where the spread is greater than or equal to 1%.
-
-Enter the Pricing Yield to target the desired annualized return for an assumed holding period, then calculate the Model Price. Liquidity Spread is derived from that yield and the Corresponding Rate. For the trades made, the annualized return was greater than or equal to 20%. Historically, we initially set the spread high and lowered it if we felt the price was too high; the same adjustment is now made through Pricing Yield.
+Enter Pricing Yield to set the target Model Price, then assess Nominal ROI and the expected holding period. Liquidity Spread compares Pricing Yield with Original Yield. Earlier trades targeted annualized returns of at least 20%; the current workbook reports realized performance as Net Return per Hour in basis points.
 
 ## 5. Data
 
 Data are collected from actual listings and realized trades (currency in VND).
 
-Current workbook: `Bank_CD_Research_Data_v2.4.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
+Current workbook: `Bank_CD_Research_Data_v2.4.2.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ### Workbook Structure
 
-The `Pricing` sheet uses a manually entered Pricing Yield to calculate Model Price. Liquidity Spread is calculated as Pricing Yield minus Corresponding Rate, as defined in the pricing model above.
+The `Pricing` sheet uses a manually entered Pricing Yield in column B to calculate Model Price in column H.
+
+| Column | Field | Definition |
+| --- | --- | --- |
+| E | Original Yield | Effective YTM from `Raw_Observations`, matched by Listing ID. |
+| F | Baseline Return (bps/h) | Effective hourly equivalent of Original Yield, multiplied by 10,000. |
+| G | Liquidity Spread | Difference between Pricing Yield and Original Yield; see the sign discrepancy above. |
+| I | Nominal ROI (bps) | Model Price divided by Asking Price, minus one, multiplied by 10,000. |
+
+Corresponding Rate, Entry Spread, and Intraday Effective Return are no longer fields in `Pricing`.
 
 The `Trade_Results` sheet includes:
 
 | Column | Field | Definition |
 | --- | --- | --- |
 | F | Order Timestamp | Retrieved from `Order_History` using Listing ID and the matched Order ID. |
+| J | Liquidity Spread | Linked from `Pricing` column G by Listing ID. |
+| M | ROI (bps) | Net Profit divided by Original Buy Price, multiplied by 10,000. |
 | N | Time to Match | Sell Timestamp minus Order Timestamp. |
-| O | Holding Period (Days) | Actual fractional holding period, with no minimum one-day assumption. |
-| P | Effective Annual Return | Uses `(1 + ROI)^(365 / Holding Period (Days)) - 1` with the actual fractional holding period. |
+| O | Holding Period (HH:MM) | Sell Timestamp minus Buy Timestamp, stored as fractional days and displayed as elapsed time; no minimum one-day assumption. |
+| P | Net Return per Hour (bps/h) | ROI (bps) divided by Holding Period × 24, converting stored days to hours. Blank for nonpositive holding periods. |
 
-Time to Match measures the interval from order placement to sale; it is distinct from the investment holding period used to annualize ROI.
+Time to Match measures the interval from order placement to sale; it is distinct from the investment holding period used to calculate Net Return per Hour.
 
 ### Record Identification
 
@@ -72,14 +87,14 @@ The model does not use CD ID to link records across sheets or track individual C
 - Number of trades:
 - Average holding period:
 - Maximum holding period:
-- Average ROI per trade:
-- Maximum ROI per trade:
-- Total annualized return:
+- Average ROI per trade (bps):
+- Maximum ROI per trade (bps):
+- Capital-weighted return per hour (bps/h):
 
 ## 7. Risks and Limitations
 
 - The sample size is small and requires more time to collect data.
-- Annualization is sensitive to very short holding periods: small returns can produce very large EAR values. The EAR formula requires a positive holding period; zero or negative periods need validation before interpreting results.
+- Net Return per Hour is sensitive to very short holding periods: small returns can produce large hourly values. It requires a positive holding period; zero or negative periods need validation before interpreting results.
 - Liquidity risk: there is no guarantee of a buyer, so we may have to hold CDs longer. Although we can simply hold the CD to maturity and suffer no nominal loss, we still suffer an opportunity cost.
 - Potential low capacity: the market for a specific bank's CDs can be very small. Even if this strategy proves profitable, we cannot scale up.
 - Changes in trading rules and regulations: in the future, the bank may choose to charge fees, and trading profits may be taxed.

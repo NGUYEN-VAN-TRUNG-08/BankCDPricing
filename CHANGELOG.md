@@ -2,6 +2,40 @@
 
 Workbook and data-model changes are recorded below, newest first. See [README.md](README.md) for the current model and workbook structure.
 
+## v2.4.2
+
+The supplied release notes repeat the v2.4.1 changes below; no distinct additional change was specified for v2.4.2.
+
+### Pricing
+
+- Column E, Original Yield: retrieved from Effective YTM in `Raw_Observations`.
+- Column F, Baseline Return (bps/h): calculated as `10000 * ((1 + Original Yield)^(1 / 8760) - 1)`.
+- Column G, Liquidity Spread: release notes specify `Pricing Yield - Original Yield`. **Reconciliation needed:** the v2.4.2 workbook calculates the reverse, `Original Yield - Pricing Yield`.
+- Column I, Nominal ROI (bps): converted from percentage to basis points.
+- Removed Corresponding Rate, Entry Spread, and Intraday Effective Return from `Pricing`.
+
+### Trade_Results
+
+- Converted ROI to basis points.
+- Updated Net Return per Hour to prevent double conversion to basis points: divide ROI (bps) by actual holding hours.
+- Updated linked Liquidity Spread values.
+
+## v2.4.1
+
+### Pricing
+
+- Column E, Original Yield: retrieved from Effective YTM in `Raw_Observations`.
+- Column F, Baseline Return (bps/h): calculated using the effective hourly equivalent of Original Yield.
+- Column G, Liquidity Spread: specified in the release notes as `Pricing Yield - Original Yield`.
+- Column I, Nominal ROI (bps): converted from percentage to basis points.
+- Removed Corresponding Rate, Entry Spread, and Intraday Effective Return from `Pricing`.
+
+### Trade_Results
+
+- Converted ROI to basis points.
+- Updated Net Return per Hour to prevent double conversion to basis points.
+- Updated linked Liquidity Spread values.
+
 ## v2.4
 
 ### Pricing
