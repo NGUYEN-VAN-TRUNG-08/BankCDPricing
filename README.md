@@ -24,15 +24,15 @@ The bank is selling new CDs at interest rate i for the same duration. If i is sm
 
 Pricing Yield is a manual input. Original Yield is retrieved from Effective YTM in `Raw_Observations`, matched by Listing ID.
 
-Liquidity Spread definition needs reconciliation: the v2.4.1/v2.4.2 release notes specify `Pricing Yield - Original Yield`, while the v2.4.2 workbook (`Pricing!G2`) calculates `Original Yield - Pricing Yield`.
+Liquidity Spread = Original Yield - Pricing Yield, as implemented in v2.5 (`Pricing!G2`). Earlier release notes specified the reverse sign; the current documentation follows the workbook formula.
 
 Model Price (target Resell Price) = Payment / ((1 + Pricing Yield)^(Days to Maturity / 365))
 
-For a fixed maturity payment and remaining term, increasing Pricing Yield lowers Model Price. The interpretation of a higher Liquidity Spread depends on the sign convention above.
+For a fixed maturity payment and remaining term, increasing Pricing Yield lowers Model Price. For a fixed Original Yield, a higher Liquidity Spread means a lower Pricing Yield and a higher Model Price.
 
 Baseline Return (bps/h) = 10,000 × ((1 + Original Yield)^(1 / 8,760) - 1)
 
-Nominal ROI (bps) = 10,000 × (Model Price / Asking Price - 1)
+Nominal ROI (bps) = 10,000 × (Model Price / Pricing Cost Basis - 1)
 
 Realized ROI (bps) = 10,000 × Net Profit / Original Buy Price
 
@@ -54,7 +54,7 @@ Enter Pricing Yield to set the target Model Price, then assess Nominal ROI and t
 
 Data are collected from actual listings and realized trades (currency in VND).
 
-Current workbook: `Bank_CD_Research_Data_v2.4.3.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
+Current workbook: `Bank_CD_Research_Data_v2.5.xlsm`. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ### Workbook Structure
 
@@ -64,10 +64,14 @@ The `Pricing` sheet uses a manually entered Pricing Yield in column B to calcula
 | --- | --- | --- |
 | E | Original Yield | Effective YTM from `Raw_Observations`, matched by Listing ID. |
 | F | Baseline Return (bps/h) | Effective hourly equivalent of Original Yield, multiplied by 10,000. |
-| G | Liquidity Spread | Difference between Pricing Yield and Original Yield; see the sign discrepancy above. |
-| I | Nominal ROI (bps) | Model Price divided by Asking Price, minus one, multiplied by 10,000. |
+| G | Liquidity Spread | Original Yield minus Pricing Yield. |
+| I | Nominal ROI (bps) | Model Price divided by Pricing Cost Basis, minus one, multiplied by 10,000. |
 
 Corresponding Rate, Entry Spread, and Intraday Effective Return are no longer fields in `Pricing`.
+
+Pricing Cost Basis is the sum of manually entered buy costs in `Buy_History` for the Listing ID, or the observed listing Price when no buy record exists. Value at Maturity in `Pricing` is scaled by this cost basis divided by the observed Price for purchased listings. Every matching buy cost must be positive, and the total must not exceed the observed Price; otherwise the maturity value is blank. Remaining Days is `MAX(0, Maturity Date - TODAY())`. These values change with the valuation date.
+
+Enter each purchased portion's cost manually in `Buy_History!B`. Purchase-scaled pricing does not imply support for partial disposals in the portfolio tracker.
 
 The `Trade_Results` sheet includes:
 
@@ -83,6 +87,29 @@ The `Trade_Results` sheet includes:
 | R | Excess Return (bps/h) | Net Return per Hour (column P) minus Baseline Return (column Q). |
 
 Time to Match measures the interval from order placement to sale; it is distinct from the investment holding period used to calculate Net Return per Hour.
+
+### Aggregate Trade Return
+
+`Trade_Results!T2` reports Capital-Weighted Return per Hour (bps/h):
+
+`10000 * SUM(Net Profit) / SUM(Original Buy Price * Holding Hours)`
+
+Both sums include only rows with a numeric Net Return per Hour. This weights returns by capital and time committed; it is not a simple average of individual hourly returns. Trades with missing or nonpositive holding periods or invalid ROI are excluded. Buy lookups require one matching Listing ID; order lookups require one matching Listing ID and Order ID. Invalid or ambiguous matches leave dependent metrics blank.
+
+### Portfolio Tracker
+
+`Portfolio_Tracker` displays purchased listings with a maturity date after `TODAY()`, excluding IDs present in `Sell_History` or the manual confirmed-closed list in `T9:T506`. Positions maturing today or already matured are excluded; this is an active-holdings view rather than a complete reconciliation of all purchases.
+
+- Columns A through H identify the position, buy cost, maturity, original buy YTM, and purchase-scaled maturity value.
+- Columns I through P show unrealized profit, status, valuation yield, current value, data quality, unrealized ROI (bps), yield source, and latest Order ID by order-history row order.
+- Current value discounts the purchase-scaled maturity value using a valid Pricing Yield greater than -100%. If that input is unavailable, it uses Original Buy YTM calculated from the purchase cost, allocated maturity value, and buy date. The yield source identifies this fallback.
+- Summary cells show open-position count, cost basis, current model value, unrealized profit, and unrealized ROI. Aggregate valuation and related returns remain blank unless every displayed position has a numeric current value.
+- Enter confirmed closed Listing IDs without recorded sale details in column T, with reconciliation notes in column U. These exclusions do not create realized trade records.
+- The tracker covers 498 prepared buy rows and flags when the buy table exceeds that capacity. Partial disposals are unsupported; duplicate buy IDs, incomplete data, and missing valuations are flagged in column M.
+
+### Data Entry and Automation
+
+The macro-enabled workbook instructs users to use the next unused prepared row. `Raw_Observations` notes that Listing IDs and timestamps populate when a positive Price is entered; `Order_History` notes that Order IDs follow Listing ID entry and timestamps follow Asking Price entry. These are workbook entry instructions; VBA execution has not been verified as part of this documentation update.
 
 ### Record Identification
 

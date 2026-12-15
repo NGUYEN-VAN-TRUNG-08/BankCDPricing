@@ -2,6 +2,34 @@
 
 Workbook and data-model changes are recorded below, newest first. See [README.md](README.md) for the current model and workbook structure.
 
+## v2.5
+
+Add portfolio tracker to moniter CDs holding, including total aquisition costs, current value
+
+### Pricing and Purchase Costs
+
+- Documented manually entered purchase costs in `Buy_History`, including costs for purchased portions.
+- Pricing scales maturity value by total buy cost divided by observed listing Price, with checks for positive costs and a total no greater than the observed Price. Unpurchased listings retain their full maturity value.
+- Nominal ROI uses total buy cost for purchased listings and observed Price otherwise.
+- Remaining Days uses the current date, floored at zero.
+- Confirmed Liquidity Spread as `Original Yield - Pricing Yield`, resolving the documentation discrepancy for the current workbook.
+
+### Trade_Results
+
+- Documented Capital-Weighted Return per Hour in `T2`: total eligible net profit divided by total eligible capital-hours, multiplied by 10,000.
+- Documented unique purchase and order match requirements and exclusion of invalid hourly-return rows from the aggregate.
+
+### Portfolio_Tracker
+
+- Added `Portfolio_Tracker`, an active-holdings view with purchase-scaled maturity values, model valuations, unrealized profit and ROI, data-quality flags, yield sources, and latest order references.
+- Valuations use Pricing Yield with an Original Buy YTM fallback; aggregate valuation requires a numeric value for every displayed position.
+- Excludes sold IDs, manually confirmed closed IDs, and positions maturing today or earlier.
+- Includes confirmed-closure reconciliation notes and a capacity warning beyond 498 prepared buy rows. Partial disposals are unsupported.
+
+### Data Entry
+
+- Documented prepared-row entry instructions and workbook notes describing automatic IDs and timestamps. VBA execution was not verified during this documentation update.
+
 ## v2.4.3
 
 ### Trade_Results
