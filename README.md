@@ -107,6 +107,29 @@ Both sums include only rows with a numeric Net Return per Hour. This weights ret
 - Enter confirmed closed Listing IDs without recorded sale details in column T, with reconciliation notes in column U. These exclusions do not create realized trade records.
 - The tracker covers 498 prepared buy rows and flags when the buy table exceeds that capacity. Partial disposals are unsupported; duplicate buy IDs, incomplete data, and missing valuations are flagged in column M.
 
+### Invested, Cash, and Total
+
+`Portfolio_Tracker!G5` shows **Invested**: the original purchase cost of the active holdings displayed in the tracker, without accrued interest. `D5` shows **Cash** and `T5` shows **Total = Invested + Cash**. Current model value and unrealized returns remain separate measures. Tracker capacity is displayed in `T2`.
+
+Cash tracking starts on **17 December 2026**. In `Cash_Log`, set the Opening Balance row's **Recorded At** to the date and time of your actual cash snapshot and enter available cash in **Amount (VND)**. That balance must already include all activity completed through the checkpoint timestamp. Cash and Total stay blank until setup and reconciliation checks pass.
+
+Use the log's event types as follows:
+
+| Event type | Amount and effect |
+| --- | --- |
+| Opening Balance | Initial actual available cash, zero or greater. |
+| Deposit | Positive external transfer into the portfolio. |
+| Withdrawal | Positive external transfer out of the portfolio. |
+| Balance Reset | Actual available cash after reconciling missing activity, zero or greater. Replaces the previous cash checkpoint. |
+
+Cash equals the latest opening/reset balance, plus deposits, minus withdrawals and purchase costs, plus sale proceeds net of tax and fees, **strictly after that checkpoint**. Transactions at or before the checkpoint are already covered. Blank sale tax and fee inputs mean zero. Buys and sales are linked from existing histories and `Trade_Results`; do not enter them again as deposits or withdrawals. A reset corrects cash only and does not create missing trade records or repair realized performance.
+
+For an unrecorded closure, enter its Listing ID in `Portfolio_Tracker!T9:T506`, an optional note in U, and the **time the exception was recorded** in V. This removes the holding from Invested. Column W flags the exception until an opening/reset checkpoint at or after the recorded-at time reconciles actual cash. The original sale date, order, and sale price are not required. The existing confirmed closure is assigned to the initial opening checkpoint. A cash reset without a Listing ID cannot remove an incorrectly retained holding.
+
+Enter date and time for checkpoints and subsequent trades. Date-only trade entries on a checkpoint's calendar day are ambiguous and block cash calculations until corrected. Missing or invalid cash-flow inputs, unmatched sale orders, duplicate sales, future timestamps, unresolved exceptions, and formula capacity limits also block Cash and Total; inspect the status in `D6`, the log's Validation column, and the buy/sell diagnostics to the right of the log. A holding that matures on a later calendar day after a checkpoint requires a cash reset confirming the receipt; maturity proceeds are not automatically assumed received. Maturities on the checkpoint day are assumed included in that cash snapshot.
+
+The cash log prepares 500 rows, with diagnostics for 498 buy rows and 500 sale rows. Formulas and controls use Excel 2016-compatible functions; no new VBA is introduced.
+
 ### Data Entry and Automation
 
 The macro-enabled workbook instructs users to use the next unused prepared row. `Raw_Observations` notes that Listing IDs and timestamps populate when a positive Price is entered; `Order_History` notes that Order IDs follow Listing ID entry and timestamps follow Asking Price entry. These are workbook entry instructions; VBA execution has not been verified as part of this documentation update.

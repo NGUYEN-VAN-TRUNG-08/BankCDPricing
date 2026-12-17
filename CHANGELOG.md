@@ -2,6 +2,15 @@
 
 Workbook and data-model changes are recorded below, newest first. See [README.md](README.md) for the current model and workbook structure.
 
+## 2026-12-17 — Portfolio Cash Tracking
+
+- Added Invested (active holdings at purchase cost), Cash, and Total (book value plus cash) to `Portfolio_Tracker`; moved the capacity indicator to `T2`.
+- Added `Cash_Log` with opening balance, deposit, withdrawal, and balance reset events, starting 17 December 2026. The initial cash amount is left for user entry.
+- Cash uses the latest checkpoint plus subsequent external flows, purchase debits, and sale proceeds net of taxes and fees. Historical movements through a checkpoint are covered by that balance.
+- Extended confirmed-closed exceptions with recorded-at timestamps and cash reconciliation status. A missing sale can be reconciled using actual cash without inventing its original sale details.
+- Added checks for incomplete inputs, ambiguous checkpoint-day dates, missing sale matches, duplicate sales, unresolved exceptions, post-checkpoint maturities, and capacity limits. Cash and Total remain blank while reconciliation is required.
+- Preserved the macro-enabled workbook and original VBA; implementation uses Excel 2016-compatible formulas.
+
 ## v2.5
 
 Add portfolio tracker to moniter CDs holding, including total aquisition costs, current value
