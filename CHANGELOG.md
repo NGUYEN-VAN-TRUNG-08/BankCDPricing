@@ -2,6 +2,14 @@
 
 Workbook and data-model changes are recorded below, newest first. See [README.md](README.md) for the current model and workbook structure.
 
+## 2026-12-17 — Whole-VND Monetary Values
+
+- Round `Pricing` Model Price and `Portfolio_Tracker` Current Value upward to whole VND. Round allocated maturity values and other calculated monetary amounts to nearest VND, including negative amounts with half ties away from zero.
+- Calculate valuations and profit from rounded amounts and sum rounded position values for portfolio totals. Preserve fractional precision for rates, yields, and returns.
+- Display all monetary fields without decimals and add whole-number Stop validation to monetary inputs. Extend existing tracker/cash diagnostics to flag relevant pasted fractional inputs; Excel validation can still be bypassed by pasting.
+- Round seven historical `Order_History` asking prices upward, as confirmed by the user to match the amounts entered in the selling app. Recalculate linked realized sale prices, profits, and returns.
+- Preserve the current opening cash balance, macro-enabled format, existing VBA, tables, and named ranges. Formula changes use Excel 2016-compatible functions.
+
 ## 2026-12-17 — Portfolio Cash Tracking
 
 - Added Invested (active holdings at purchase cost), Cash, and Total (book value plus cash) to `Portfolio_Tracker`; moved the capacity indicator to `T2`.

@@ -132,6 +132,12 @@ The cash log prepares 500 rows, with diagnostics for 498 buy rows and 500 sale r
 
 ### Data Entry and Automation
 
+All monetary amounts use whole VND. `Pricing` Model Price and `Portfolio_Tracker` Current Value round upward with `ROUNDUP(...,0)`. Allocated maturity values and other calculated monetary amounts round to the nearest VND with `ROUND(...,0)`; negative half ties round away from zero. Valuations use the rounded maturity allocation, profits use rounded individual prices, and portfolio totals sum the rounded positions. Rates, yields, ROI, and return-per-hour metrics retain their existing precision and use these whole-VND amounts.
+
+Enter positive whole-VND observed prices, maturity payments, purchase costs, and asking prices. Taxes, fees, and cash-log amounts accept zero or positive whole VND; deposits and withdrawals must be positive. Blank tax and fee inputs still mean zero. Monetary cells display zero decimals, and Stop data validation rejects fractional amounts during normal entry. Pasting can bypass validation: the tracker flags fractional purchase costs and observed price/maturity inputs, while existing cash diagnostics block fractional log amounts and post-checkpoint purchase costs, sale prices, taxes, or fees. These checks do not provide a universal paste guard; VBA remains unchanged.
+
+Seven historical asking prices were rounded upward to match the prices entered in the selling app. Linked realized sale prices, profit, and return metrics reflect those corrected amounts.
+
 The macro-enabled workbook instructs users to use the next unused prepared row. `Raw_Observations` notes that Listing IDs and timestamps populate when a positive Price is entered; `Order_History` notes that Order IDs follow Listing ID entry and timestamps follow Asking Price entry. These are workbook entry instructions; VBA execution has not been verified as part of this documentation update.
 
 ### Record Identification
